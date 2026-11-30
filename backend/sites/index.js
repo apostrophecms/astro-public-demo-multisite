@@ -83,6 +83,14 @@ export default async function (site) {
 
       // Import and export content
       '@apostrophecms/import-export': {},
+
+      // MCP clients show this title as the server's name. The default,
+      // the shortName, contains the site's _id in a multisite project
+      '@apostrophecms/mcp': {
+        options: {
+          title: site.title
+        }
+      },
       // Automatic translation via DeepL is only turned on when
       // APOS_DEEPL_API_SECRET is set, so the site starts without a key
       '@apostrophecms-pro/automatic-translation': {

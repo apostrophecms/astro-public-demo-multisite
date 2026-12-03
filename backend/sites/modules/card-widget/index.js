@@ -37,6 +37,9 @@ export default {
               toolbar: [
                 'styles'
               ],
+              // Card text is a line or two: no inline images, tables or
+              // rules, so no "/" insert menu either
+              insert: [],
               styles: [
                 {
                   tag: 'h3',
@@ -61,11 +64,14 @@ export default {
               toolbar: [
                 'styles'
               ],
+              // Card text is a line or two: no inline images, tables or
+              // rules, so no "/" insert menu either
+              insert: [],
               styles: [
                 {
                   tag: 'p',
                   label: 'project:rtParagraph',
-                  class: 'card__title'
+                  class: 'card__text'
                 }
               ]
             }

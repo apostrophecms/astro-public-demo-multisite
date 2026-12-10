@@ -24,7 +24,9 @@ writing your own page types, piece types and widgets.
 
 ## How this project is organized
 
-The repository is an npm workspace with two packages:
+The repository contains two separate npm projects, each with its own
+`package.json` and `node_modules`. The root `package.json` only has scripts that
+run in one or both of them; `npm install` at the root installs both:
 
 * `backend/`: an ApostropheCMS Assembly multisite project. It manages content
   for all of the sites and provides the editing UI.
@@ -144,10 +146,12 @@ repo (give it a star while you're there). Then:
 ```bash
 git clone <your-repo-url>
 cd astro-public-demo-multisite
-# Be sure to use "npm update" the first time, and periodically, to ensure you don't
-# get an old release
-npm update
+# Installs the backend and the frontend
+npm install
 ```
+
+Run `npm run update` from the root periodically to update the backend and the
+frontend to the latest releases of their dependencies.
 
 Automatic translation with DeepL is optional. To turn it on, also set your DeepL API key:
 

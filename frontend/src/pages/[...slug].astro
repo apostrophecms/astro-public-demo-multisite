@@ -4,19 +4,26 @@ import AposLayout from "@apostrophecms/apostrophe-astro/components/layouts/AposL
 import AposTemplate from "@apostrophecms/apostrophe-astro/components/AposTemplate.astro";
 import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import { basePath } from "@app/utils/index.js";
 import "../styles/scss/index.scss";
 import "../styles/app.css";
 import "../styles/styles.css";
 
+// aposPageFetch fetches the full page payload from the ApostropheCMS backend for the
+// current URL. It returns an object with: `page` (the page document), `piece` (set on
+// piece-show routes), `global` (global config), and flags like `redirect` and `notFound`.
+// Downstream templates receive this object as `Astro.props.aposData`.
 const aposData = await aposPageFetch(Astro.request);
 
 // Determine body class based on page type
-const isHomePage = aposData.page?.type === '@apostrophecms/home-page';
-const bodyClass = isHomePage ? 'home-page' : '';
+const isHomePage = aposData.page?.type === "@apostrophecms/home-page";
+const bodyClass = isHomePage ? "home-page" : "";
 
-// Get title
-const title = aposData.piece?.title || aposData.page?.title;
-const siteTitle = aposData.global?.siteTitle || 'ApostropheCMS Demo';
+// The document's SEO title (from @apostrophecms/seo) wins over its title.
+// On a piece show page, the piece is the document.
+const doc = aposData.piece || aposData.page;
+const title = doc?.seoTitle || doc?.title;
+const siteTitle = aposData.global?.siteTitle || "ApostropheCMS Demo";
 
 if (aposData.redirect) {
   return Astro.redirect(aposData.url, aposData.status);
@@ -27,21 +34,52 @@ if (aposData.notFound) {
 ---
 
 <AposLayout title={`${title} - ${siteTitle}`} {aposData} {bodyClass}>
+  {/*
+    The description, robots, canonical and Open Graph tags come from the
+    @apostrophecms/seo and @apostrophecms/open-graph modules. AposLayout
+    outputs them through aposData.prependHead and appendHead, so don't
+    repeat them here.
+  */}
   <Fragment slot="standardHead">
-    <meta name="description" content={aposData.page?.seoDescription} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta charset="UTF-8" />
-    <link rel="preload" href="/fonts/poppins.subset.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/quicksand.subset.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/roboto.subset.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/roboto-italic.subset.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href={basePath("/fonts/poppins.subset.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={basePath("/fonts/quicksand.subset.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={basePath("/fonts/roboto.subset.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={basePath("/fonts/roboto-italic.subset.woff2")}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </Fragment>
 
   <SiteHeader {aposData} slot="beforeMain" />
 
+  {/* Each template renders its own <main>, so breadcrumbs and page titles
+      can sit outside it. Don't wrap AposTemplate in <main> here. */}
   <AposTemplate {aposData} slot="main" />
 
-  <SiteFooter slot="afterMain" />
+  <SiteFooter {aposData} slot="afterMain" />
   <Fragment {aposData} slot="endBody">
     <script>
       import "../widgets/players.ts";

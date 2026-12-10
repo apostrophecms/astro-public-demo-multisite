@@ -1,8 +1,12 @@
 ---
-// `content` is a richText field with `wysiwyg: true` in the backend schema, which
-// is what sends AposField the rendered markup. Props are flat, with no `with`.
-import AposField from '@apostrophecms/apostrophe-astro/components/AposField.astro';
-import { getLinkPath, opensInNewTab } from '../utils/link.js';
+// AposField renders one schema field, editable in place. `content` is a richText
+// field with `wysiwyg: true` in the backend schema, which is what sends AposField the
+// rendered markup. Props are flat: `class` here is the `with` clause's `class` in JSX.
+import AposField from "@apostrophecms/apostrophe-astro/components/AposField.astro";
+// getLinkPath resolves a link object (page, file, or custom URL) to a URL string.
+// opensInNewTab returns true when linkTarget is ['_blank']. Always use these instead
+// of navigating _linkPage[0]._url directly.
+import { getLinkPath, opensInNewTab } from "@app/utils/link.js";
 
 const { widget } = Astro.props;
 ---
@@ -12,20 +16,24 @@ const { widget } = Astro.props;
     {/* `demo-rte` keeps the shared rich text styles the old rich text widget carried. */}
     <AposField doc={widget} name="content" class="demo-rte hero-widget__text" />
   </div>
-  {widget.links?.length > 0 && (
-    <div class="hero-widget__buttons">
-      {widget.links.map((item) => {
-        const path = getLinkPath(item);
-        const isBlank = opensInNewTab(item.linkTarget);
-        const linkClass = `link button ${item.style || ''}`;
-        return (
-          <a
-            class={linkClass}
-            href={path}
-            target={isBlank ? '_blank' : undefined}
-          >{item.linkText}</a>
-        );
-      })}
-    </div>
-  )}
+  {
+    widget.links?.length > 0 && (
+      <div class="hero-widget__buttons">
+        {widget.links.map((item) => {
+          const path = getLinkPath(item);
+          const isBlank = opensInNewTab(item.linkTarget);
+          const linkClass = `link button ${item.style || ""}`;
+          return (
+            <a
+              class={linkClass}
+              href={path}
+              target={isBlank ? "_blank" : undefined}
+            >
+              {item.linkText}
+            </a>
+          );
+        })}
+      </div>
+    )
+  }
 </div>

@@ -40,6 +40,9 @@ export default async function (site) {
       // Manage page and piece open graph data
       '@apostrophecms/open-graph': {},
 
+      // Generate XML sitemaps
+      '@apostrophecms/sitemap': {},
+
       // Widgets
       '@apostrophecms/rich-text-widget': {},
       '@apostrophecms/image-widget': {},
@@ -84,9 +87,20 @@ export default async function (site) {
       // Import and export content
       '@apostrophecms/import-export': {},
 
+      // The AI engine. Providers and keys are configured in
+      // modules/@apostrophecms/ai
+      '@apostrophecms/ai': {},
+
+      // The core content assistant
+      '@apostrophecms/assistant': {
+        enabled: true
+      },
+
+      // The content MCP server. Turning it on also turns on OAuth.
       // MCP clients show this title as the server's name. The default,
       // the shortName, contains the site's _id in a multisite project
       '@apostrophecms/mcp': {
+        enabled: true,
         options: {
           title: site.title
         }

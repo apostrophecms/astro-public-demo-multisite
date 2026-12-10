@@ -37,6 +37,12 @@ export default defineConfig({
       excludeRequestHeaders: [
         // Must exclude this for separate apostrophe and astro hosting to work
         // 'host'
+      ],
+      proxyRoutes: [
+        // OAuth discovery for the MCP server (RFC 8414 and 9728). Apostrophe
+        // answers these outside /api/v1, so without this the page renderer
+        // answers them with HTML and MCP clients can't connect
+        '/.well-known/[...slug]'
       ]
     })
   ],
@@ -49,6 +55,10 @@ export default defineConfig({
     css: {
       preprocessorOptions: {
         scss: {
+          // The styles share their source with the single-site starter kit,
+          // which can be hosted under a path prefix. Every site here is
+          // served from the root of its own hostname, so the prefix is empty
+          additionalData: '$base-path: "";',
           silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin'],
         }
       }

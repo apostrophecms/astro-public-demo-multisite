@@ -275,16 +275,17 @@ types (`article`, `article-category`, `author`, `article-page`,
 `github-prs-widget` renders pull requests from a GitHub repository (it defaults to
 `apostrophecms/apostrophe`). It is just a code example and you don't have to keep
 it. If you do, be aware that unauthenticated GitHub API requests are
-rate-limited. To raise the limit, supply a personal access token as a module
-option in `backend/sites/index.js`:
+rate-limited. To raise the limit, set the `GITHUB_TOKEN` environment variable
+to a personal access token where the Astro frontend runs. The frontend calls the
+GitHub API itself while rendering the widget.
 
-```js
-'github-prs-widget': {
-  options: {
-    token: process.env.GITHUB_TOKEN
-  }
-}
-```
+### Site-wide styles
+
+`backend/sites/modules/@apostrophecms/styles` defines the site-wide design
+settings editors change from the admin bar: colors, fonts, navigation, buttons,
+cards, price cards, tables, spacing and the footer. Each content site keeps its
+own settings. Several widgets also define per-widget `styles` in their own
+`index.js`.
 
 ## Themes
 

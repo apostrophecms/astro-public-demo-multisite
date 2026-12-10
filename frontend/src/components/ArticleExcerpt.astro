@@ -1,18 +1,26 @@
 ---
-import AposArea from '@apostrophecms/apostrophe-astro/components/AposArea.astro';
+import AposArea from "@apostrophecms/apostrophe-astro/components/AposArea.astro";
+// Use these attachment helpers for all image rendering — do not navigate
+// article._image[0].attachment manually. They handle URL construction, srcset
+// generation, and intrinsic dimensions consistently.
 import {
   getAttachmentUrl,
   getAttachmentSrcset,
   getWidth,
   getHeight,
 } from "@apostrophecms/apostrophe-astro/helpers/universal";
-import Byline from './Byline.astro';
-import { getChoiceFilter } from '../utils/filters.js';
+import Byline from "./Byline.astro";
+import { getChoiceFilter } from "../utils/index.js";
+import { createTranslator } from "@app/utils/i18n.js";
 
-const { article, locale = 'en' } = Astro.props;
+// `locale` selects the translated strings and how several authors' names are joined.
+const { article, categoryUrls = {}, locale = "en" } = Astro.props;
+const __t = createTranslator(locale);
 
+// Fields prefixed with _ are relationship fields populated by Apostrophe at request
+// time. They are always returned as arrays, even when max: 1 — use [0] to get the item.
 const imageObj = article?._image?.[0];
-const url = imageObj ? getAttachmentUrl(imageObj, { size: 'one-half' }) : null;
+const url = imageObj ? getAttachmentUrl(imageObj, { size: "one-half" }) : null;
 const srcset = imageObj ? getAttachmentSrcset(imageObj) : null;
 const width = imageObj ? getWidth(imageObj) : undefined;
 const height = imageObj ? getHeight(imageObj) : undefined;
@@ -20,7 +28,7 @@ const height = imageObj ? getHeight(imageObj) : undefined;
 // Intl rather than a fixed English format, so /fr and /de get localized month names.
 const publishedAt = article?.publishedAt ? new Date(article.publishedAt) : null;
 const publishedLabel = publishedAt
-  ? new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(publishedAt)
+  ? new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(publishedAt)
   : null;
 
 const hasBlurb = article?.blurb?.items?.length > 0;
@@ -32,54 +40,77 @@ if (article?.blurb && !article.blurb.options) {
 ---
 
 <div class="article-excerpt">
-  {url && (
-    <a
-      class="article-excerpt-image-container"
-      href={article._url}
-      tabindex="-1"
-      aria-hidden="true"
-    >
-      <img
-        loading="lazy"
-        class="article-excerpt-image"
-        src={url}
-        alt=""
-        width={width}
-        height={height}
-        srcset={srcset}
-      />
-    </a>
-  )}
+  {
+    url && (
+      <a
+        class="article-excerpt-image-container"
+        href={article._url}
+        tabindex="-1"
+        aria-hidden="true"
+      >
+        <img
+          loading="lazy"
+          class="article-excerpt-image"
+          src={url}
+          alt=""
+          width={width}
+          height={height}
+          srcset={srcset}
+        />
+      </a>
+    )
+  }
   <div class="article-excerpt-content">
-    {!article._url && (
-      <p class="meta">
-        <em>Article index page required</em>
-      </p>
-    )}
-    {article._categories?.length > 0 && (
-      <div class="article-topics">
-        {article._categories.map((category) => (
-          <a href={article._parentUrl + getChoiceFilter('categories', category.slug, 1)} class="chip">{category.title}</a>
-        ))}
-      </div>
-    )}
-    {article._authors?.length > 0 && (
-      <div class="article-detail article-author">
-        Written by <Byline authors={article._authors} {locale} />
-      </div>
-    )}
-    {publishedAt && (
-      <time class="article-detail article-published" datetime={publishedAt.toISOString()}>
-        {publishedLabel}
-      </time>
-    )}
+    {
+      !article._url && (
+        <p class="meta">
+          <em>Article index page required</em>
+        </p>
+      )
+    }
+    {
+      article._categories?.length > 0 && (
+        <div class="article-topics">
+          {article._categories.map((category) => (
+            <a
+              href={
+                categoryUrls[category.slug] ||
+                article._parentUrl + getChoiceFilter("categories", category.slug)
+              }
+              class="chip"
+            >
+              {category.title}
+            </a>
+          ))}
+        </div>
+      )
+    }
+    {
+      article._authors?.length > 0 && (
+        <div class="article-detail article-author">
+          {__t("writtenBy")} <Byline authors={article._authors} locale={locale} />
+        </div>
+      )
+    }
+    {
+      publishedAt && (
+        <time
+          class="article-detail article-published"
+          datetime={publishedAt.toISOString()}
+        >
+          {publishedLabel}
+        </time>
+      )
+    }
     <h3><a href={article._url}>{article.title}</a></h3>
     <article>
-      {hasBlurb ? (
-        <AposArea area={article.blurb} />
-      ) : (
-        <p class="placeholder">No summary provided</p>
-      )}
+      {
+        hasBlurb ? (
+          <AposArea area={article.blurb} />
+        ) : (
+          <p class="placeholder">No summary provided</p>
+        )
+      }
     </article>
   </div>
 </div>

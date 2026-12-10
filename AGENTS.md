@@ -131,9 +131,10 @@ not query strings: `/articles/categories/news/page/2`, not `/articles?categories
 
 - Filters are declared in `piecesFilters` on `backend/sites/modules/article-page/index.js` (`categories`,
   `authors`). Each arrives in `aposData.filters`, with a `_url` and `active` flag per choice.
-- Build filter and pager paths with `getChoiceFilter(name, value, page)` and `getPageFilter(page)` from
-  `frontend/src/utils/filters.js`; don't build these URLs yourself. Append the result to a page's `_url`
-  or a piece's `_parentUrl`. Never use `_parentSlug`: it lacks the locale prefix (`/fr`, `/de`).
+- In the index template, link to a filter through its choice's `_url`, and build pager links with
+  `buildPageUrl()` from `@apostrophecms/apostrophe-astro/helpers/universal`; don't build these URLs yourself.
+- Elsewhere, append `getChoiceFilter(name, value, page)` from `frontend/src/utils/url.js` to a
+  piece's `_parentUrl`. Never use `_parentSlug`: it lacks the `/fr` or `/de` locale prefix.
 - A static URL expresses one filter at a time.
 
 ## Article Authors

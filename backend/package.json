@@ -43,6 +43,16 @@
     "stylelint": "^17.16.0",
     "stylelint-config-apostrophe": "^4.4.0"
   },
+  "allowScripts": {
+    "@parcel/watcher": true,
+    "better-sqlite3": true,
+    "esbuild": true,
+    "fsevents": true,
+    "protobufjs": true,
+    "sharp": true,
+    "unrs-resolver": true,
+    "vue-demi": true
+  },
   "engines": {
     "node": ">=22.23.4"
   }

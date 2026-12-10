@@ -8,7 +8,7 @@ https://apostrophecms.com/docs/
 
 ## Architecture
 
-Apostrophe Assembly multisite with an Astro frontend, in an npm workspace (`backend`, `frontend`). `@apostrophecms-pro/multisite`, `@apostrophecms-pro/multisite-dashboard` and `@apostrophecms-pro/automatic-translation` require an Assembly license.
+Apostrophe Assembly multisite with an Astro frontend, as two separate npm projects (`backend`, `frontend`), each with its own `node_modules`. This is not an npm workspace. Root `package.json` scripts `cd` into one and run its script; `npm install` at the root installs both via `postinstall`. Install a dependency from inside `backend/` or `frontend/`, not the root. `@apostrophecms-pro/multisite`, `@apostrophecms-pro/multisite-dashboard` and `@apostrophecms-pro/automatic-translation` require an Assembly license.
 
 One backend process (port 3000) serves a **dashboard** site, which only creates and manages sites, and any number of **content sites**. Every content site runs the same code with its own database and content. The backend chooses the site from the request hostname. One Astro app (port 4321) renders every content site, and `@apostrophecms/apostrophe-astro` connects the two and enables in-context editing.
 

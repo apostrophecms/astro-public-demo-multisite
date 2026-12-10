@@ -4,13 +4,21 @@
   "description": "The public demo for ApostropheCMS+Astro with Assembly",
   "type": "module",
   "scripts": {
-    "test": "npm test --workspaces --if-present",
-    "dev-frontend": "npm run dev --workspace=frontend",
-    "dev-backend": "npm run dev --workspace=backend",
-    "build": "npm run build --workspaces",
-    "migrate": "npm run migrate --workspace=backend",
-    "serve-frontend": "npm run serve --workspace=frontend",
-    "serve-backend": "npm run serve --workspace=backend"
+    "postinstall": "npm run install-backend && npm run install-frontend && echo \"\\n💡 combined npm install complete\"",
+    "install-backend": "cd backend && echo \"\\n💡 running npm install in backend/\" && npm install",
+    "install-frontend": "cd frontend && echo \"\\n💡 running npm install in frontend/\" && npm install",
+    "update": "npm run update-backend && npm run update-frontend && echo \"\\n💡 combined npm update complete\"",
+    "update-backend": "cd backend && echo \"\\n💡 running npm update in backend/\" && npm update",
+    "update-frontend": "cd frontend && echo \"\\n💡 running npm update in frontend/\" && npm update",
+    "test": "cd backend && npm test",
+    "dev-frontend": "cd frontend && npm run dev",
+    "dev-backend": "cd backend && npm run dev",
+    "build": "npm run build-backend && npm run build-frontend && echo \"\\n💡 combined npm build complete\"",
+    "build-backend": "cd backend && echo \"\\n💡 running npm run build in backend/\" && npm run build",
+    "build-frontend": "cd frontend && echo \"\\n💡 running npm run build in frontend/\" && npm run build",
+    "migrate": "cd backend && npm run migrate",
+    "serve-frontend": "cd frontend && npm run serve",
+    "serve-backend": "cd backend && npm run serve"
   },
   "repository": {
     "type": "git",
@@ -27,20 +35,6 @@
     "url": "https://github.com/apostrophecms/astro-public-demo-multisite/issues"
   },
   "homepage": "https://github.com/apostrophecms/astro-public-demo-multisite#readme",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
-  "allowScripts": {
-    "@parcel/watcher": true,
-    "better-sqlite3": true,
-    "esbuild": true,
-    "fsevents": true,
-    "protobufjs": true,
-    "sharp": true,
-    "unrs-resolver": true,
-    "vue-demi": true
-  },
   "engines": {
     "node": ">=22.23.4"
   }

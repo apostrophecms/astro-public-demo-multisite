@@ -1,3 +1,9 @@
+// Widget registry — maps widget types to Astro components.
+// Keys MUST be the widget type: the backend module name without the `-widget`
+// suffix (e.g. '@apostrophecms/rich-text-widget' -> '@apostrophecms/rich-text',
+// 'hero-widget' -> 'hero').
+// A wrong or missing key renders nothing. The only sign is a
+// "Missing widget mapping for <type>" error in the frontend server log.
 import RichTextWidget from './RichTextWidget.astro';
 import ImageWidget from './ImageWidget.astro';
 import VideoWidget from './VideoWidget.astro';
@@ -21,8 +27,8 @@ const widgetComponents = {
   'button': ButtonWidget,
   'hero': HeroWidget,
   'card': CardWidget,
-  'card-title-rt': RichTextWidget,
-  'card-content-rt': RichTextWidget,
+  'card-title-rt': RichTextWidget,   // intentional: reuses RichTextWidget as an inline rich-text variant
+  'card-content-rt': RichTextWidget, // intentional: same pattern as above
   'price-card': PriceCardWidget,
   'article': ArticleWidget,
   'github-prs': GithubPrsWidget

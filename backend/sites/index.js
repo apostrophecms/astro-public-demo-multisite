@@ -40,6 +40,9 @@ export default async function (site) {
       // Manage page and piece open graph data
       '@apostrophecms/open-graph': {},
 
+      // Generate XML sitemaps
+      '@apostrophecms/sitemap': {},
+
       // Widgets
       '@apostrophecms/rich-text-widget': {},
       '@apostrophecms/image-widget': {},

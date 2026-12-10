@@ -1,0 +1,18 @@
+{
+  "writtenBy": "Written by",
+  "allArticles": "All Articles",
+  "menu": "Menu",
+  "closeMenu": "Close",
+  "toggleDarkMode": "Toggle dark mode",
+  "footerExplore": "Explore ApostropheCMS",
+  "footerProduct": "Product",
+  "footerSocialMedia": "Social Media",
+  "open": "Open",
+  "closed": "Closed",
+  "ghPrsForRepo": "{{state}} PRs for {{repo}}",
+  "pagination": "Pagination",
+  "noArticles": "There are no articles yet. Try adding one.",
+  "prOpenedOn": "Opened on {{date}}",
+  "prNumber": "Number {{number}}",
+  "prsUnavailable": "Pull requests are unavailable right now."
+}

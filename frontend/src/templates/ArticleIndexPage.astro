@@ -1,35 +1,41 @@
 ---
-import AposArea from '@apostrophecms/apostrophe-astro/components/AposArea.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import ArticleExcerpt from '../components/ArticleExcerpt.astro';
-import { getChoiceFilter, getPageFilter } from '../utils/filters.js';
+import AposArea from "@apostrophecms/apostrophe-astro/components/AposArea.astro";
+import { buildPageUrl } from "@apostrophecms/apostrophe-astro/helpers/universal";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ArticleExcerpt from "../components/ArticleExcerpt.astro";
+import { getLocale, createTranslator } from "@app/utils/i18n.js";
 
-// Filter and pager links are paths (`/articles/categories/news/page/2`), not
-// query strings, because the backend sets `static: true` on
-// @apostrophecms/url.
+const aposData = Astro.props.aposData;
+const locale = getLocale(aposData);
+const __t = createTranslator(locale);
 const {
   page,
   pieces = [],
   filters = [],
-  locale,
   currentPage = 1,
-  totalPages = 1
-} = Astro.props.aposData;
+  totalPages = 1,
+} = aposData;
 
 // Populated by the backend from the `piecesFilters` option in
-// backend/sites/modules/article-page/index.js. Each choice carries its own
-// `_url` and `active` flag.
-const categoryChoices = filters.find((filter) => filter.name === 'categories')?.choices || [];
+// backend/modules/article-page/index.js. Each choice carries its own `_url`
+// (a path, since @apostrophecms/url has `static: true`) and `active` flag.
+const categoryFilter = filters.find((f) => f.name === "categories");
+const categoryChoices = categoryFilter?.choices || [];
 
-// A static URL can express at most one filter, so paging keeps whichever
-// one is active (a category or an author) and drops the rest.
-const activeFilter = filters.find((filter) => filter.choices.some((choice) => choice.active));
-const activeChoice = activeFilter?.choices.find((choice) => choice.active);
+// A category or an author may be active. Either way, "All Articles" is not.
+const hasActiveChoice = filters.some((f) => f.choices?.some((c) => c.active));
+
+// Build a lookup map so ArticleExcerpt can link category chips
+// to the correct filter URL.
+const categoryUrls = {};
+for (const choice of categoryChoices) {
+  categoryUrls[choice.value] = choice._url;
+}
 
 const pagerOptions = {
   page: currentPage,
   total: totalPages,
-  shown: 5
+  shown: 5,
 };
 
 function getPageRange(options) {
@@ -60,9 +66,7 @@ const showTailGap =
   pageRange.length > 0 && pageRange[pageRange.length - 1] < totalPages - 1;
 
 function buildUrl(pageNum) {
-  return page._url + (activeChoice
-    ? getChoiceFilter(activeFilter.name, activeChoice.value, pageNum)
-    : getPageFilter(pageNum));
+  return buildPageUrl(aposData, pageNum);
 }
 ---
 
@@ -71,24 +75,27 @@ function buildUrl(pageNum) {
 <div class="article-title-wrapper">
   <div class="layout">
     <h1 class="page-title">{page.title}</h1>
-    {categoryChoices.length > 0 && (
-      <ul class="article-topic-filters">
-        <li>
-          <a
-            href={page._url}
-            class={!activeChoice ? 'active' : ''}
-          >All Articles</a>
-        </li>
-        {categoryChoices.map((choice) => (
+    {
+      categoryChoices.length > 0 && (
+        <ul class="article-topic-filters">
           <li>
             <a
-              href={choice._url}
-              class={choice.active ? 'active' : ''}
-            >{choice.label}</a>
+              href={page._url}
+              class={!hasActiveChoice ? "active" : ""}
+            >
+              {__t("allArticles")}
+            </a>
           </li>
-        ))}
-      </ul>
-    )}
+          {categoryChoices.map((choice) => (
+            <li>
+              <a href={choice._url} class={choice.active ? "active" : ""}>
+                {choice.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
   </div>
 </div>
 
@@ -96,64 +103,80 @@ function buildUrl(pageNum) {
   <main>
     <section class="article-index">
       <header class="article-intro general-content">
-        <AposArea area={page.intro} />
+        <AposArea area={page.intro} locale={locale} />
       </header>
 
       {/* First two articles with featured/horizontal treatment */}
-      <div class="article-excerpts article-excerpts--display-horizontal article-excerpts--display-featured">
-        {pieces.slice(0, 2).map((article) => (
-          <ArticleExcerpt article={article} {locale} />
-        ))}
+      <div
+        class="article-excerpts article-excerpts--display-horizontal article-excerpts--display-featured"
+      >
+        {
+          pieces
+            .slice(0, 2)
+            .map((article) => (
+              <ArticleExcerpt
+                article={article}
+                categoryUrls={categoryUrls}
+                locale={locale}
+              />
+            ))
+        }
       </div>
 
       {/* Remaining articles in grid */}
       <div class="article-excerpts article-excerpts--display-grid">
-        {pieces.slice(2).map((article) => (
-          <ArticleExcerpt article={article} {locale} />
-        ))}
+        {
+          pieces
+            .slice(2)
+            .map((article) => (
+              <ArticleExcerpt
+                article={article}
+                categoryUrls={categoryUrls}
+                locale={locale}
+              />
+            ))
+        }
       </div>
 
       {/* Pagination */}
-      {(currentPage > 1 || totalPages > 1) && (
-        <nav class="pager" aria-label="Pagination">
-          <span
-            class={`pager__item is-first ${currentPage === 1 ? 'is-active' : ''}`}
-            aria-current={currentPage === 1 ? 'page' : undefined}
-          >
-            {currentPage !== 1 ? (
-              <a href={buildUrl(1)}>1</a>
-            ) : (
-              1
+      {
+        (currentPage > 1 || totalPages > 1) && (
+          <nav class="pager" aria-label={__t("pagination")}>
+            <span
+              class={`pager__item is-first ${currentPage === 1 ? "is-active" : ""}`}
+              aria-current={currentPage === 1 ? "page" : undefined}
+            >
+              {currentPage !== 1 ? <a href={buildUrl(1)}>1</a> : 1}
+            </span>
+            {showHeadGap && <span class="pager__gap">&hellip;</span>}
+            {pageRange.map((pageNum) => (
+              <span
+                class={`pager__item ${currentPage === pageNum ? "is-active" : ""}`}
+                aria-current={currentPage === pageNum ? "page" : undefined}
+              >
+                {currentPage !== pageNum ? (
+                  <a href={buildUrl(pageNum)}>{pageNum}</a>
+                ) : (
+                  pageNum
+                )}
+              </span>
+            ))}
+            {showTailGap && <span class="pager__gap">&hellip;</span>}
+            {totalPages > 1 && (
+              <span
+                class={`pager__item is-last ${currentPage === totalPages ? "is-active" : ""}`}
+                aria-current={currentPage === totalPages ? "page" : undefined}
+              >
+                {currentPage !== totalPages ? (
+                  <a href={buildUrl(totalPages)}>{totalPages}</a>
+                ) : (
+                  totalPages
+                )}
+              </span>
             )}
-          </span>
-          {showHeadGap && <span class="pager__gap">&hellip;</span>}
-          {pageRange.map((pageNum) => (
-            <span
-              class={`pager__item ${currentPage === pageNum ? 'is-active' : ''}`}
-              aria-current={currentPage === pageNum ? 'page' : undefined}
-            >
-              {currentPage !== pageNum ? (
-                <a href={buildUrl(pageNum)}>{pageNum}</a>
-              ) : (
-                pageNum
-              )}
-            </span>
-          ))}
-          {showTailGap && <span class="pager__gap">&hellip;</span>}
-          {totalPages > 1 && (
-            <span
-              class={`pager__item is-last ${currentPage === totalPages ? 'is-active' : ''}`}
-              aria-current={currentPage === totalPages ? 'page' : undefined}
-            >
-              {currentPage !== totalPages ? (
-                <a href={buildUrl(totalPages)}>{totalPages}</a>
-              ) : (
-                totalPages
-              )}
-            </span>
-          )}
-        </nav>
-      )}
+          </nav>
+        )
+      }
     </section>
   </main>
 </div>

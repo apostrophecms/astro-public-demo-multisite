@@ -1,20 +1,29 @@
 ---
-import AposArea from '@apostrophecms/apostrophe-astro/components/AposArea.astro';
+import AposArea from "@apostrophecms/apostrophe-astro/components/AposArea.astro";
+// Use these attachment helpers for all image rendering — do not navigate
+// article._image[0].attachment manually. They handle URL construction, srcset
+// generation, and intrinsic dimensions consistently.
 import {
   getAttachmentUrl,
   getAttachmentSrcset,
   getWidth,
   getHeight,
 } from "@apostrophecms/apostrophe-astro/helpers/universal";
-import Breadcrumbs from '../components/Breadcrumbs.astro';
-import Byline from '../components/Byline.astro';
-import { getChoiceFilter } from '../utils/filters.js';
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Byline from "../components/Byline.astro";
+import { getChoiceFilter } from "../utils/index.js";
+import { getLocale, createTranslator } from "@app/utils/i18n.js";
 
-const { page, piece, locale } = Astro.props.aposData;
+const aposData = Astro.props.aposData;
+const { page, piece } = aposData;
 const article = piece;
+const locale = getLocale(aposData);
+const __t = createTranslator(locale);
 
+// Fields prefixed with _ are relationship fields populated by Apostrophe at request
+// time. They are always returned as arrays, even when max: 1 — use [0] to get the item.
 const imageObj = article?._image?.[0];
-const url = imageObj ? getAttachmentUrl(imageObj, { size: 'full' }) : null;
+const url = imageObj ? getAttachmentUrl(imageObj, { size: "full" }) : null;
 const srcset = imageObj ? getAttachmentSrcset(imageObj) : null;
 const width = imageObj ? getWidth(imageObj) : undefined;
 const height = imageObj ? getHeight(imageObj) : undefined;
@@ -27,45 +36,63 @@ const height = imageObj ? getHeight(imageObj) : undefined;
     <h1 class="page-title">{article.title}</h1>
   </div>
   <div class="article-details">
-    {article._authors?.length > 0 && (
-      <div class="article-detail article-author">
-        Written by{' '}
-        <Byline
-          authors={article._authors}
-          {locale}
-          authorUrl={(author) => article._parentUrl +
-            getChoiceFilter('authors', author.slug, 1)}
-        />
-      </div>
-    )}
+    {
+      article._authors?.length > 0 && (
+        <div class="article-detail article-author">
+          {__t("writtenBy")}{" "}
+          <Byline
+            authors={article._authors}
+            locale={locale}
+            authorUrl={(author) =>
+              article._parentUrl + getChoiceFilter("authors", author.slug)
+            }
+          />
+        </div>
+      )
+    }
     <div class="article-detail article-published">
-      {new Intl.DateTimeFormat(locale, { dateStyle: 'long' }).format(new Date(article.publishedAt))}
+      {
+        new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(
+          new Date(article.publishedAt),
+        )
+      }
     </div>
   </div>
-  {article._categories?.length > 0 && (
-    <div class="inner article-topics article-topics--show">
-      {article._categories.map((category) => (
-        <a href={article._parentUrl + getChoiceFilter('categories', category.slug, 1)} class="chip">{category.title}</a>
-      ))}
-    </div>
-  )}
+  {
+    article._categories?.length > 0 && (
+      <div class="inner article-topics article-topics--show">
+        {article._categories.map((category) => (
+          <a
+            href={
+              article._parentUrl + getChoiceFilter("categories", category.slug)
+            }
+            class="chip"
+          >
+            {category.title}
+          </a>
+        ))}
+      </div>
+    )
+  }
 </div>
 
 <div class="layout">
   <main>
     <article class="article-show general-content">
-      {url && (
-        <img
-          class="article-show__image"
-          src={url}
-          alt={article.title}
-          loading="lazy"
-          width={width}
-          height={height}
-          srcset={srcset}
-        />
-      )}
-      <AposArea area={article.main} />
+      {
+        url && (
+          <img
+            class="article-show__image"
+            src={url}
+            alt={article.title}
+            loading="lazy"
+            width={width}
+            height={height}
+            srcset={srcset}
+          />
+        )
+      }
+      <AposArea area={article.main} locale={locale} />
     </article>
   </main>
 </div>

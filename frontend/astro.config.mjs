@@ -49,6 +49,10 @@ export default defineConfig({
     css: {
       preprocessorOptions: {
         scss: {
+          // The styles share their source with the single-site starter kit,
+          // which can be hosted under a path prefix. Every site here is
+          // served from the root of its own hostname, so the prefix is empty
+          additionalData: '$base-path: "";',
           silenceDeprecations: ['legacy-js-api', 'import', 'global-builtin'],
         }
       }

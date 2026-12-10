@@ -101,14 +101,14 @@ export default {
       style: {
         type: 'select',
         label: 'project:linkStyle',
+        def: 'primary',
         if: {
           orientation: 'vertical'
         },
         choices: [
           {
             label: 'project:primary',
-            value: 'primary',
-            def: true
+            value: 'primary'
           },
           {
             label: 'project:outline',
@@ -151,6 +151,10 @@ export default {
         label: 'apostrophe:styleBorder',
         type: 'object',
         selector: '.card-widget',
+        options: {
+          flat: true,
+          hideLabel: true
+        },
         fields: {
           add: {
             active: {
@@ -215,64 +219,5 @@ export default {
         selector: '.card-widget'
       }
     }
-  },
-  init(self) {
-    self.addTextMigration();
-  },
-  methods(self) {
-    return {
-      async addTextMigration() {
-        self.apos.migration.add('card-widget-text-migration', () => {
-
-          return self.apos.migration.eachWidget({}, async (doc, widget, dotPath) => {
-
-            if (widget.type !== 'card') {
-              return;
-            }
-
-            const ensureArea = (key) => {
-              if (!widget[key]) {
-                return;
-              }
-
-              const rtKey = `${key}RT`;
-
-              if (!widget[rtKey]) {
-                widget[rtKey] = {
-                  _id: self.apos.util.generateId(),
-                  items: [],
-                  metaType: 'area'
-                };
-              }
-
-              if (!widget[rtKey].items.length) {
-                widget[rtKey].items.push(makeItem(key, widget[key]));
-              }
-            };
-
-            const makeItem = (key, content) => ({
-              _id: self.apos.util.generateId(),
-              metaType: 'widget',
-              type: `card-${key}-rt`,
-              content:
-                key === 'title'
-                  ? `<h3 class="card__title">${content}</h3>`
-                  : `<p class="card__text">${content}</p>`,
-              permalinkIds: [],
-              imageIds: []
-            });
-
-            ensureArea('title');
-            ensureArea('content');
-
-            return self.apos.doc.db.updateOne(
-              { _id: doc._id },
-              { $set: { [dotPath]: widget } }
-            );
-          }
-          );
-        });
-      }
-    };
   }
 };

@@ -20,7 +20,10 @@ export default {
     icon: 'card-text-icon',
     previewImage: 'svg',
     description: 'project:cardAdd',
-    initialModal: false
+    initialModal: false,
+    // When the AI assistant picks this widget
+    aiWhen: 'A short feature or benefit: an icon, a title and a sentence. Several ' +
+      'side by side go in a Layout, one per column.'
   },
   fields: {
     add: {
@@ -37,6 +40,9 @@ export default {
               toolbar: [
                 'styles'
               ],
+              // Card text is a line or two: no inline images, tables or
+              // rules, so no "/" insert menu either
+              insert: [],
               styles: [
                 {
                   tag: 'h3',
@@ -61,11 +67,14 @@ export default {
               toolbar: [
                 'styles'
               ],
+              // Card text is a line or two: no inline images, tables or
+              // rules, so no "/" insert menu either
+              insert: [],
               styles: [
                 {
                   tag: 'p',
                   label: 'project:rtParagraph',
-                  class: 'card__title'
+                  class: 'card__text'
                 }
               ]
             }
